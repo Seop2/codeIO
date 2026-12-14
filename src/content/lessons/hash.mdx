@@ -1,0 +1,45 @@
+## 이중 반복문을 지우는 도구
+
+"이 값을 전에 본 적 있나?", "이 값이 몇 번 나왔나?"를 매번 배열 전체에서 찾으면 O(N²)입니다. **Set과 Map은 평균 O(1)에 조회**하므로 전체가 O(N)이 됩니다.
+
+## 패턴 1: 본 적 있나? → Set
+
+두 수의 합이 K인 쌍 찾기. 현재 수 x에 대해 **짝이 되는 `K - x`를 이미 봤는지** 확인하고, 아니면 x를 기록합니다.
+
+<CodeTabs
+  js={`
+const seen = new Set();
+for (const x of nums) {
+  if (seen.has(k - x)) return "YES";
+  seen.add(x);
+}
+return "NO";
+`}
+  java={`
+Set<Long> seen = new HashSet<>();
+for (long x : nums) {
+    if (seen.contains(k - x)) return "YES";
+    seen.add(x);
+}
+return "NO";
+`}
+/>
+
+넣기 전에 먼저 확인하는 순서가 중요합니다. 반대로 하면 x 자신과 짝을 지어 버립니다(K = 2x 인 경우).
+
+## 패턴 2: 몇 번 나왔나? → Map
+
+<CodeTabs
+  js={`
+const count = new Map();
+for (const w of words) count.set(w, (count.get(w) ?? 0) + 1);
+`}
+  java={`
+Map<String, Integer> count = new HashMap<>();
+for (String w : words) count.merge(w, 1, Integer::sum);
+`}
+/>
+
+JS에서 일반 객체 대신 `Map`을 쓰면 `"__proto__"` 같은 키도 안전하고, 삽입 순서대로 순회됩니다. Java의 `merge`는 "없으면 1, 있으면 더하기"를 한 줄로 씁니다.
+
+> 공식 문서: [MDN Map](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Map), [MDN Set](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Set), [Java Map.merge](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/util/Map.html#merge(K,V,java.util.function.BiFunction))

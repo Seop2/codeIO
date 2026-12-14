@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "codeio-judge",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  // Files가 node:os로 Linux errno 이름을 해석한다.
+  "compatibility_flags": ["nodejs_compat"],
+  "durable_objects": {
+    "bindings": [{ "name": "SANDBOX", "class_name": "Sandbox" }]
+  },
+  "containers": [
+    {
+      "class_name": "Sandbox",
+      "scheduling_policy": "durable_object",
+      "images": { "sandbox": { "dockerfile": "./Dockerfile" } }
+    }
+  ],
+  "exports": {
+    "Sandbox": { "type": "durable-object", "storage": "sqlite" }
+  },
+  "observability": { "enabled": true }
+  // 비밀 값: npx wrangler secret put JUDGE_SECRET
+}
