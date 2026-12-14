@@ -7,8 +7,9 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "services": [
-    // Java 채점 Worker(workers/judge)를 서비스 바인딩으로 호출한다. 공개 인터넷을 거치지 않는다.
-    { "binding": "JUDGE", "service": "codeio-judge" },
+    // Java 채점 Worker(workers/judge)를 배포한 뒤(Workers Paid 필요) 아래 줄의 주석을 풀고,
+    // 빌드 환경 변수 NEXT_PUBLIC_JAVA_JUDGE=on 으로 다시 배포한다.
+    // { "binding": "JUDGE", "service": "codeio-judge" },
     // OpenNext 내부 캐시 재검증용
     { "binding": "WORKER_SELF_REFERENCE", "service": "codeio" }
   ],

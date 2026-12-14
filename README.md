@@ -88,7 +88,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 ## Cloudflare 배포
 
-Workers Paid 플랜(월 $5)이 필요합니다(Containers 사용). 배포 PC에 Docker가 있어야 채점 이미지를 빌드할 수 있습니다.
+웹앱은 Workers 무료 플랜으로 배포됩니다(이때 Java 실행은 "준비 중"으로 표시). Java 채점 Worker는 Containers를 써서 Workers Paid 플랜(월 $5)과 Docker가 필요합니다. 채점 Worker를 배포한 뒤 `wrangler.jsonc`의 `JUDGE` 서비스 바인딩 주석을 풀고 `NEXT_PUBLIC_JAVA_JUDGE=on`으로 앱을 다시 빌드·배포하세요.
 
 ```bash
 # 1) Java 채점 Worker

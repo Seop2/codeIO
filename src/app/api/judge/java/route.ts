@@ -3,7 +3,7 @@ import { z } from "zod";
 import { insertSubmission } from "@/lib/submissions";
 import { getHiddenTests, getProblem, getSampleTests } from "@/lib/content/problems";
 import { judgeJava } from "@/lib/judge/java-judge";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isJavaJudgeEnabled, isSupabaseConfigured } from "@/lib/supabase/config";
 import { getCurrentUser } from "@/lib/supabase/server";
 
 const Body = z.object({
@@ -13,6 +13,7 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
+  if (!isJavaJudgeEnabled) return Response.json({ error: "Java 채점 서버는 준비 중이에요." }, { status: 503 });
   const parsed = Body.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "INVALID_INPUT" }, { status: 400 });
   const { slug, code, mode } = parsed.data;

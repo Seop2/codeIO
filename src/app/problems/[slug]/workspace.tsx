@@ -11,7 +11,7 @@ import { useApp } from "@/components/providers";
 import type { PublicProblem } from "@/lib/content/types";
 import { judgeJavaScript } from "@/lib/judge/js-judge";
 import { VERDICT_LABEL, type JudgeResult, type Language, type TestCase } from "@/lib/judge/types";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { isJavaJudgeEnabled, isSupabaseConfigured } from "@/lib/supabase/config";
 
 // 에디터는 브라우저 전용이라 SSR에서 제외한다. https://nextjs.org/docs/app/guides/lazy-loading
 const Editor = dynamic(() => import("./editor"), {
@@ -114,6 +114,7 @@ export function Workspace({ problem, chapter, position, next }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [execute, running]);
 
+  const javaDisabled = language === "java" && !isJavaJudgeEnabled;
   const javaNeedsLogin = language === "java" && isSupabaseConfigured && !user;
 
   return (
@@ -194,14 +195,14 @@ export function Workspace({ problem, chapter, position, next }: Props) {
             <span className="hidden text-xs text-zinc-400 xl:inline">⌘/Ctrl + Enter 실행 · + Shift 제출</span>
             <button
               onClick={() => execute("run")}
-              disabled={running || javaNeedsLogin}
+              disabled={running || javaNeedsLogin || javaDisabled}
               className="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
             >
               {runningMode === "run" ? "실행 중…" : "예제 실행"}
             </button>
             <button
               onClick={() => execute("submit")}
-              disabled={running || javaNeedsLogin}
+              disabled={running || javaNeedsLogin || javaDisabled}
               className="rounded-md bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
             >
               {runningMode === "submit" ? "채점 중…" : "제출"}
@@ -213,7 +214,7 @@ export function Workspace({ problem, chapter, position, next }: Props) {
           <Editor key={language} value={code} onChange={setSavedCode} language={language} />
         </div>
 
-        <ResultPanel outcome={outcome} running={running} javaNeedsLogin={javaNeedsLogin} loggedIn={!!user} next={next} samples={problem.samples} />
+        <ResultPanel javaDisabled={javaDisabled} outcome={outcome} running={running} javaNeedsLogin={javaNeedsLogin} loggedIn={!!user} next={next} samples={problem.samples} />
       </section>
     </main>
   );
@@ -232,8 +233,10 @@ function Sample({ label, text }: { label: string; text: string }) {
 }
 
 function ResultPanel({
+  javaDisabled,
   outcome, running, javaNeedsLogin, loggedIn, next, samples,
 }: {
+  javaDisabled: boolean;
   outcome: Outcome | null;
   running: boolean;
   javaNeedsLogin: boolean;
@@ -242,6 +245,13 @@ function ResultPanel({
   samples: PublicProblem["samples"];
 }) {
   const base = "h-56 shrink-0 overflow-y-auto border-t border-zinc-200 p-4 text-sm dark:border-zinc-800";
+  if (javaDisabled) {
+    return (
+      <div className={base}>
+        Java 채점 서버는 준비 중이에요. 지금은 코드 작성과 자동 저장만 되고, 실행·채점은 JavaScript로 해 주세요.
+      </div>
+    );
+  }
   if (javaNeedsLogin) {
     return (
       <div className={base}>
