@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Next.js 앱 Worker (OpenNext). https://opennext.js.org/cloudflare/get-started
+  "name": "codeio",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [
+    // Java 채점 Worker(workers/judge)를 서비스 바인딩으로 호출한다. 공개 인터넷을 거치지 않는다.
+    { "binding": "JUDGE", "service": "codeio-judge" },
+    // OpenNext 내부 캐시 재검증용
+    { "binding": "WORKER_SELF_REFERENCE", "service": "codeio" }
+  ],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,37 @@
+## 문자열은 "배열처럼" 다룬다
+
+문자열 문제 대부분은 **나누기(split) → 가공 → 합치기(join)** 세 단계입니다.
+
+<CodeTabs
+  js={`
+const words = "i love algorithm".split(" ");  // ["i", "love", "algorithm"]
+const reversed = words.reverse().join(" ");   // "algorithm love i"
+`}
+  java={`
+String[] words = "i love algorithm".split(" ");
+StringBuilder sb = new StringBuilder();
+for (int i = words.length - 1; i >= 0; i--) {
+    sb.append(words[i]);
+    if (i > 0) sb.append(' ');
+}
+String reversed = sb.toString();
+`}
+/>
+
+Java의 `String`은 불변(immutable)이라 `+=`로 이어 붙이면 매번 새 문자열이 만들어집니다. 반복문 안에서는 **`StringBuilder`** 를 쓰세요. JS 엔진은 `+=`를 내부적으로 최적화하지만, 큰 결과는 배열에 모아 `join`하는 편이 읽기에도 좋습니다.
+
+## 연속 구간 묶기 (투 포인터의 시작)
+
+"같은 문자가 연속으로 몇 개인가"는 **시작점 i와 끝점 j** 두 개의 인덱스로 풉니다. j를 같은 문자가 끝날 때까지 밀고, 길이 `j - i`를 기록한 뒤 `i = j`로 점프합니다. 각 문자를 한 번씩만 보므로 O(N)입니다.
+
+<StepViz
+  title="aaabcc 압축"
+  steps={[
+    { cells: ["a", "a", "a", "b", "c", "c"], pointers: { i: 0, j: 0 }, note: "i = 0에서 시작, j를 오른쪽으로 민다." },
+    { cells: ["a", "a", "a", "b", "c", "c"], highlight: [0, 1, 2], pointers: { i: 0, j: 3 }, note: "j = 3에서 문자가 바뀜 → 'a3' 기록, i = 3" },
+    { cells: ["a", "a", "a", "b", "c", "c"], highlight: [3], pointers: { i: 3, j: 4 }, note: "'b1' 기록, i = 4" },
+    { cells: ["a", "a", "a", "b", "c", "c"], highlight: [4, 5], pointers: { i: 4 }, note: "j가 끝(6)에 도달 → 'c2' 기록. 결과: a3b1c2" },
+  ]}
+/>
+
+> 공식 문서: [MDN String.prototype.split](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/String/split), [Java String](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/String.html)

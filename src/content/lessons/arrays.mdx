@@ -1,0 +1,50 @@
+## 한 번 훑어서 끝내기
+
+배열 문제의 첫 번째 질문은 항상 같습니다. **"배열을 몇 번 훑어야 하지?"** 최댓값, 최솟값, 합계처럼 원소 하나씩만 보고 갱신할 수 있는 값은 한 번의 순회(O(N))로 충분합니다.
+
+<CodeTabs
+  js={`
+let max = arr[0];
+let min = arr[0];
+for (const x of arr) {
+  if (x > max) max = x;
+  if (x < min) min = x;
+}
+`}
+  java={`
+int max = arr[0], min = arr[0];
+for (int x : arr) {
+    max = Math.max(max, x);
+    min = Math.min(min, x);
+}
+`}
+/>
+
+초깃값을 `0`으로 두면 모든 값이 음수일 때 틀립니다. **첫 번째 원소로 초기화**하는 습관을 들이세요.
+
+JS의 `Math.max(...arr)`는 짧고 편하지만, 원소마다 함수 인자를 하나씩 만들기 때문에 배열이 10만 개쯤 되면 `RangeError: Maximum call stack size exceeded`가 날 수 있습니다. 큰 입력에서는 반복문을 쓰세요.
+
+## 누적 합(Prefix Sum)
+
+"L번째부터 R번째까지의 합"을 여러 번 물어보면, 매번 더하는 방식은 질문 Q개 × 길이 N = 최대 100억 번 연산이 됩니다. 대신 **앞에서부터의 합을 미리 저장**해 두면 각 질문을 뺄셈 한 번으로 답할 수 있습니다.
+
+- `prefix[0] = 0`
+- `prefix[i] = prefix[i - 1] + arr[i - 1]`
+- 구간 합 `sum(L..R) = prefix[R] - prefix[L - 1]` (1번부터 세는 경우)
+
+<StepViz
+  title="누적 합 만들기"
+  steps={[
+    { cells: [3, 1, 4, 1, 5], below: { label: "prefix (맨 앞 0 포함)", cells: [0, "", "", "", "", ""] }, note: "prefix[0] = 0 에서 시작합니다." },
+    { cells: [3, 1, 4, 1, 5], highlight: [0], below: { label: "prefix (맨 앞 0 포함)", cells: [0, 3, "", "", "", ""] }, note: "prefix[1] = prefix[0] + 3 = 3" },
+    { cells: [3, 1, 4, 1, 5], highlight: [1], below: { label: "prefix (맨 앞 0 포함)", cells: [0, 3, 4, "", "", ""] }, note: "prefix[2] = 3 + 1 = 4" },
+    { cells: [3, 1, 4, 1, 5], highlight: [2], below: { label: "prefix (맨 앞 0 포함)", cells: [0, 3, 4, 8, "", ""] }, note: "prefix[3] = 4 + 4 = 8" },
+    { cells: [3, 1, 4, 1, 5], highlight: [3, 4], below: { label: "prefix (맨 앞 0 포함)", cells: [0, 3, 4, 8, 9, 14] }, note: "완성! 2번째~4번째 합 = prefix[4] - prefix[1] = 9 - 3 = 6 (1 + 4 + 1)" },
+  ]}
+/>
+
+## 실무 팁: 출력은 모아서 한 번에
+
+질문이 10만 개면 출력도 10만 줄입니다. JS는 배열에 모아 `join("\n")`, Java는 `StringBuilder`에 모아 마지막에 한 번 출력하세요. `System.out.println`을 10만 번 부르면 그것만으로 시간이 초과될 수 있습니다.
+
+> 공식 문서: [MDN Array.prototype.reduce](https://developer.mozilla.org/ko/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce), [Java StringBuilder](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/StringBuilder.html)
